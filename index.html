@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Bubu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+body {
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0f172a, #111827, #1f2937);
+  color: white;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+h1 {
+  font-size: 32px;
+  margin-top: 40px;
+  font-weight: 700;
+}
+
+.subtitle {
+  opacity: 0.7;
+  font-size: 15px;
+}
+
+.cake {
+  margin: 50px auto;
+  width: 220px;
+  height: 130px;
+  background: #ff8fab;
+  border-radius: 0 0 30px 30px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.candle {
+  width: 12px;
+  height: 50px;
+  background: white;
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.flame {
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle, #ffd166, #ff6f00);
+  border-radius: 50%;
+  position: absolute;
+  top: -20px;
+  left: -5px;
+  animation: flicker 0.15s infinite alternate;
+}
+
+@keyframes flicker {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+
+.hidden { display: none; }
+
+#message {
+  font-size: 20px;
+  margin: 20px;
+  max-width: 600px;
+  margin:auto;
+}
+
+.chat {
+  margin-top: 20px;
+  max-width: 600px;
+  margin:auto;
+  text-align:left;
+}
+
+.chat-bubble {
+  background: #1f2937;
+  padding: 12px 16px;
+  border-radius: 15px;
+  margin: 8px 0;
+  display: inline-block;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  background: #ff8fab;
+  color: #111;
+  font-size: 14px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffd6e0;
+}
+
+#resetBtn {
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎉 Happy Birthday, Bubu 🎉</h1>
+<p class="subtitle">Tiup lilinnya ya… atau klik aja kalau lagi di tempat rame 😆</p>
+
+<div class="cake">
+  <div class="candle" id="candle">
+    <div class="flame" id="flame"></div>
+  </div>
+</div>
+
+<div id="message"></div>
+<div id="chat" class="chat hidden"></div>
+
+<button id="resetBtn" class="hidden">Nyalakan lagi lilin ✨</button>
+
+<script>
+const flame = document.getElementById("flame");
+const message = document.getElementById("message");
+const chat = document.getElementById("chat");
+const resetBtn = document.getElementById("resetBtn");
+
+// ucapan lembut
+const messages = [
+ "Selamat ulang tahun, Bubu. Semoga hari ini pelan-pelan terasa hangat.",
+ "Bubu sudah sejauh ini, dan itu keren banget.",
+ "Semoga hal-hal kecil hari ini bikin kamu senyum.",
+ "Aku harap kamu merasa ditemani, walau cuma lewat layar.",
+ "Tetap jadi Bubu yang tenang dan lembut."
+];
+
+// GAME PANJANG
+const game = [
+ {
+  q: "Bubu hari ini pengen apa?",
+  options: ["Tidur lama 😴", "Makan enak 🍜", "Aku nemenin 🥺"],
+  r: "Semoga salah satunya kejadian ya."
+ },
+ {
+  q: "Kalau lagi capek, biasanya Bubu ngapain?",
+  options: ["Denger musik", "Scroll hp", "Diam aja"],
+  r: "Cara kamu istirahat itu penting banget."
+ },
+ {
+  q: "Kalau bisa teleport sekarang, mau ke mana?",
+  options: ["Pantai", "Gunung", "Ke tempat yang tenang"],
+  r: "Aku kebayang tempat itu pasti cocok sama kamu."
+ },
+ {
+  q: "Tahun ini Bubu mau lebih apa?",
+  options: ["Lebih tenang", "Lebih bahagia", "Lebih berani"],
+  r: "Aku doain pelan-pelan tercapai."
+ },
+ {
+  q: "Kalau dikasih satu hari tanpa tanggung jawab, mau ngapain?",
+  options: ["Tidur", "Jalan-jalan sendiri", "Ngobrol lama"],
+  r: "Kedengarannya nyaman banget."
+ },
+ {
+  q: "Bubu tipe ulang tahun yang suka rame atau tenang?",
+  options: ["Rame", "Tenang", "Tergantung mood"],
+  r: "Yang penting Bubu nyaman."
+ },
+ {
+  q: "Terakhir… Bubu mau pelukan virtual?",
+  options: ["Mau banget 🤍", "Malu tapi mau", "Peluk dari jauh aja"],
+  r: "Ini pelukan digital buat Bubu 🤗"
+ }
+];
+
+let step = 0;
+
+// klik lilin
+document.getElementById("candle").onclick = blowOut;
+
+// mic detect
+navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  const mic = ctx.createMediaStreamSource(stream);
+  mic.connect(analyser);
+  const data = new Uint8Array(analyser.frequencyBinCount);
+
+  function check() {
+    analyser.getByteFrequencyData(data);
+    const vol = data.reduce((a,b)=>a+b)/data.length;
+    if (vol > 60) blowOut();
+    requestAnimationFrame(check);
+  }
+  check();
+});
+
+function blowOut() {
+  if (!flame.classList.contains("hidden")) {
+    flame.classList.add("hidden");
+    const m = messages[Math.floor(Math.random()*messages.length)];
+    message.innerText = m;
+    chat.classList.remove("hidden");
+    showGame();
+    resetBtn.classList.remove("hidden");
+  }
+}
+
+function showGame() {
+  const g = game[step];
+  if (!g) {
+    chat.innerHTML += `
+      <div class="chat-bubble">
+      Makasih sudah main, Bubu.  
+      Semoga hari ini terasa sedikit lebih hangat.  
+      Selamat ulang tahun 🤍
+      </div>`;
+    return;
+  }
+
+  const bubble = document.createElement("div");
+  bubble.className = "chat-bubble";
+  bubble.innerText = g.q;
+  chat.appendChild(bubble);
+
+  g.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.onclick = () => {
+      const reply = document.createElement("div");
+      reply.className = "chat-bubble";
+      reply.innerText = g.r;
+      chat.appendChild(reply);
+      step++;
+      showGame();
+    };
+    chat.appendChild(btn);
+  });
+}
+
+resetBtn.onclick = () => {
+  flame.classList.remove("hidden");
+  message.innerText = "";
+  chat.innerHTML = "";
+  chat.classList.add("hidden");
+  step = 0;
+  resetBtn.classList.add("hidden");
+};
+</script>
+
+</body>
+</html>
